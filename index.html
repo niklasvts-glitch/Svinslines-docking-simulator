@@ -32,7 +32,7 @@ button:focus-visible{outline:2px solid var(--acc)}
 .sr{display:flex;gap:6px;align-items:flex-end}.sr>div{flex:1;min-width:0}.sr button{width:32px;height:32px;padding:0;margin-bottom:2px}
 #all0{width:100%;padding:3px;margin-top:2px}
 #aux{position:absolute;bottom:8px;left:calc(max(16px,env(safe-area-inset-left,0px)) + 203px);right:calc(max(16px,env(safe-area-inset-right,0px)) + var(--side) + 26px);display:flex;gap:8px;align-items:flex-end;justify-content:space-between;pointer-events:none;z-index:2}
-#app{--side:min(300px,40vw)}#app.aux{--side:min(232px,31vw)}
+#app{--side:min(300px,40vw)}#app.aux{--side:min(232px,31vw)}#app.apmin #engines,#app.apmin #side{display:none}#app.apmin #aux{left:max(16px,env(safe-area-inset-left,0px))!important;right:max(16px,env(safe-area-inset-right,0px))!important}
 #radar{flex:1 1 0;min-width:0;max-width:min(42vh,400px);aspect-ratio:1;padding:0;border:0;background:none;border-radius:50%;pointer-events:auto;cursor:pointer;touch-action:manipulation}
 #radar canvas{position:static;display:block;width:100%;height:100%;border-radius:50%}
 #plot{flex:1 1 0;min-width:0;max-width:min(62vh,520px);height:min(42vh,400px);margin-left:auto;position:relative;overflow:hidden;border-radius:8px;border:1px solid #6f97ac;pointer-events:auto;box-shadow:0 2px 10px #0008}
@@ -511,7 +511,7 @@ const setLink=on=>{linked=on;$('link').setAttribute('aria-pressed',on);$('ml').c
 $('link').onclick=()=>setLink(!linked);
 $('gd').onclick=()=>{guide=!guide;$('gd').setAttribute('aria-pressed',guide);$('gd').textContent='Nuolet'};
 $('stop').onclick=()=>{ctl.p=ctl.s=ctl.m=0};$('r0').onclick=()=>ctl.r=0;$('b0').onclick=()=>ctl.b=0;$('a0').onclick=()=>ctl.a=0;$('all0').onclick=()=>zero();
-const setAp=on=>{S.ap=on;$('ap').setAttribute('aria-pressed',on)};
+const setAp=on=>{if(on&&!S.ap){/* sivupotkurit nollaan, autopilotti ottaa ne itse käyttöön mutkissa */ctl.b=ctl.a=0;S.tf=0;S.tmv=false;S.apBow=false;S.diff=0}S.ap=on;$('ap').setAttribute('aria-pressed',on)};
 $('ap').onclick=()=>{setAp(!S.ap);if(S.ap){S.note='Autopilotti: lähin väylä, suunta '+PORTS[apRoute().toward].name+'. Säädä koneet itse.';S.noteT=S.t}else ctl.r=0};
 $('r0').addEventListener('click',()=>setAp(false));$('tr').addEventListener('pointerdown',()=>setAp(false));
 const SPEEDS=[1,1.5,5,10];let warp=0;$('tm').onclick=()=>{warp=(warp+1)%SPEEDS.length;$('tm').textContent='Aika '+SPEEDS[warp]+'x'};
@@ -520,7 +520,9 @@ let headUp=true,lift=0,aft=0;const camMode=k=>{if(view3d&&k!==2)rest3();tune2.fr
  cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];mv+=Math.abs(dx)+Math.abs(dy);o[0]=e.clientX;o[1]=e.clientY;if(!view3d)return;if(pt.size===1){orb.yaw+=dx*.006;orb.pitch=Math.max(.045,Math.min(1.25,orb.pitch+dy*.004))}else if(pt.size===2){const[a,b]=[...pt.values()],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin)orb.dist=Math.max(.35,Math.min(3.2,orb.dist*l/pin));pin=l}});
  const up=e=>{pt.delete(e.pointerId);pin=0;if(mv<8&&e.type==='pointerup'){const t=performance.now();if(zen||view3d&&t-tap<350){zen=!zen;$('app').classList.toggle('zen',zen);tap=0}else tap=t}else tap=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('wheel',e=>{if(view3d){e.preventDefault();orb.dist=Math.max(.35,Math.min(3.2,orb.dist*Math.exp(-e.deltaY*.0012)))}},{passive:false})}
 $('zi').onclick=()=>{if(view3d&&!full){orb.dist=Math.min(3.2,orb.dist*1.25);return}full=false;zoom=Math.min(4,zoom*1.35)};$('zo').onclick=()=>{if(view3d&&!full){orb.dist=Math.max(.35,orb.dist/1.25);return}full=false;zoom=Math.max(.2,zoom/1.35)};$('zf').onclick=()=>full=!full;
-$('hb').onclick=()=>{const m=$('btns').classList.toggle('min');$('hb').textContent=m?'Napit':'Piilota';$('hb').setAttribute('aria-pressed',m)};
+/* piilotettuna myös vivut ja ohjaimet katoavat autopilotin ajaksi ja palaavat heti, kun se kytkeytyy pois */
+const clean=()=>$('app').classList.toggle('apmin',$('btns').classList.contains('min')&&S.ap);
+$('hb').onclick=()=>{const m=$('btns').classList.toggle('min');$('hb').textContent=m?'Napit':'Piilota';$('hb').setAttribute('aria-pressed',m);clean()};
 for(const b of $('fork').querySelectorAll('button'))b.onclick=()=>{S.dest=b.dataset.d;S.lk=false};
 $('dm').onclick=()=>{const h=$('dcell').hidden=!$('dcell').hidden;$('dm').setAttribute('aria-pressed',!h)};
 let paused=false;const setPause=on=>{paused=on;$('ps').setAttribute('aria-pressed',on);$('ps').textContent=on?'Jatka':'Tauko'};$('ps').onclick=()=>setPause(!paused);
@@ -1511,7 +1513,7 @@ function hud(){
  if(S.fork&&(S.key!=='naantali'||S.y<2050||S.x>300))S.fork=false;if($('fork').hidden===!!S.fork)$('fork').hidden=!S.fork;if(S.fork)for(const b of $('fork').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.d===S.dest);$('msg').textContent=m;$('msg').hidden=!m||!!S.fork;
  $('moor').hidden=roBusy()||!(S.moored||(env.automoor&&e2));$('ramp').hidden=!(S.moored&&!S.pull&&!S.ro&&P.berth);$('msg').classList.toggle('ok',S.moored&&S.ro?.ph==='done');$('moor').textContent=S.moored?'Irrota kiinnitys':'Kytke automaattikiinnitys';
  if(S.apAlarm){S.apAlarm=false;alarmEnd=performance.now()+10000}if(S.ap||!running)alarmEnd=0;$('alarm').hidden=performance.now()>alarmEnd;
- $('ap').setAttribute('aria-pressed',S.ap);{const goal=S.cruise&&S.ap&&S.limit?Math.min(S.cruise,S.limit):S.cruise;for(const b of $('cruise').querySelectorAll('button')){const k=+b.dataset.kn;b.setAttribute('aria-pressed',k===S.cruise);b.classList.toggle('goal',!!goal&&k===goal)}}plotter();
+ $('ap').setAttribute('aria-pressed',S.ap);clean();{const goal=S.cruise&&S.ap&&S.limit?Math.min(S.cruise,S.limit):S.cruise;for(const b of $('cruise').querySelectorAll('button')){const k=+b.dataset.kn;b.setAttribute('aria-pressed',k===S.cruise);b.classList.toggle('goal',!!goal&&k===goal)}}plotter();
 }
 let prev=0,acc=0,pf=0;let hudT=0,rdT=0,chT=0;const FM={n:0,t:0,js:0,mx:0,l:0};const meter=(t,js)=>{const on=$('fpsc').checked;if($('fps').hidden===on)$('fps').hidden=!on;if(!on)return;FM.n++;FM.js+=js;if(FM.l)FM.mx=Math.max(FM.mx,t-FM.l);FM.l=t;if(t-FM.t>500){$('fps').textContent=(view3d?'3D ':'2D ')+(FM.n*1000/(t-FM.t)).toFixed(0)+' fps · hitain '+FM.mx.toFixed(0)+' ms · laskenta '+(FM.js/FM.n).toFixed(1)+' ms · vesi '+Math.round((view3d?gl3Scale:glScale)*100)+' % · '+cv.width+'×'+cv.height+' · '+gq.name;FM.n=FM.js=FM.mx=0;FM.t=t}};
 /* fysiikka etenee 0,05 s askelin; piirto käyttää kahden viimeisen askeleen välistä paikkaa */
