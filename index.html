@@ -167,19 +167,22 @@ const mapLen=k=>Object.values(PORTS[k].ways).reduce((a,w)=>a+along(w,0,0).len,0)
 const legNm=i=>SEA[i].reduce((s,p,k)=>k?s+nm(SEA[i][k-1],p):0,0);
 /* ---------- avomeriosuudet ajettavana saaristona ---------- */
 const SEAX=20000;
-/* mutkitteleva väylä itäreunasta länsireunaan, käännökset enintään 38 astetta */
-function seaPath(seed,y0,y1){let r=seed;const R=()=>(r=r*16807%2147483647)/2147483647;
+/* mutkitteleva väylä itäreunasta länsireunaan. Helppo: käännökset enintään 38 astetta. Vaikea: S-mutkia ja jopa 110 asteen käännöksiä */
+const EASY={t0:15,t1:23,h:37,l0:1050,l1:900,y:1450,flip:.72,end:37},HARD={t0:42,t1:50,h:58,l0:980,l1:520,y:1850,flip:.86,end:58};
+function seaPath(seed,y0,y1,m=EASY){let r=seed;const R=()=>(r=r*16807%2147483647)/2147483647;
  for(let q=0;q<4000;q++){const p=[[SEAX,y0],[SEAX-1300,y0]];let x=SEAX-1300,y=y0,h=0,ok=true,sg=R()<.5?1:-1;
-  while(x>-SEAX+2900&&ok){let nh=0,ny=0,l=0,f=false;for(let k=0;k<12&&!f;k++){const t=(15+R()*23)*D*(k<6?sg:-sg);nh=h+t;l=1050+R()*900;ny=y+Math.sin(nh)*l;f=Math.abs(nh)<37*D&&Math.abs(ny)<1450}if(!f){ok=false;break}x-=Math.cos(nh)*l;y=ny;h=nh;sg=R()<.72?-Math.sign(h||1):Math.sign(h||1);p.push([Math.round(x),Math.round(y)])}
-  if(!ok)continue;const ex=-SEAX+1300,a=Math.atan2(y1-y,x-ex);if(x-ex<900||Math.abs(a-h)>37*D||Math.abs(a)>36*D)continue;p.push([ex,y1],[-SEAX,y1]);return p}
+  while(x>-SEAX+2900&&ok){let nh=0,ny=0,l=0,f=false;for(let k=0;k<12&&!f;k++){const t=(m.t0+R()*m.t1)*D*(k<6?sg:-sg);nh=h+t;l=m.l0+R()*m.l1;ny=y+Math.sin(nh)*l;f=Math.abs(nh)<m.h*D&&Math.abs(ny)<m.y}if(!f){ok=false;break}x-=Math.cos(nh)*l;y=ny;h=nh;sg=R()<m.flip?-Math.sign(h||1):Math.sign(h||1);p.push([Math.round(x),Math.round(y)])}
+  if(!ok)continue;const ex=-SEAX+1300,a=Math.atan2(y1-y,x-ex);if(x-ex<900||Math.abs(a-h)>m.end*D||Math.abs(a)>(m.end-1)*D)continue;p.push([ex,y1],[-SEAX,y1]);return p}
  throw Error('väylä')}
+/* pyöristetään mutkat kaariksi, joten poijut ja rannat seuraavat samaa kaarta kuin laiva */
+function arcs(w,R){const o=[w[0]];for(let i=1;i<w.length-1;i++){const p=w[i-1],q=w[i],n=w[i+1],l1=Math.hypot(q[0]-p[0],q[1]-p[1]),l2=Math.hypot(n[0]-q[0],n[1]-q[1]),h1=Math.atan2(q[1]-p[1],q[0]-p[0]),d=Math.atan2(Math.sin(Math.atan2(n[1]-q[1],n[0]-q[0])-h1),Math.cos(Math.atan2(n[1]-q[1],n[0]-q[0])-h1)),a=Math.abs(d),t=Math.min(R*Math.tan(a/2),l1*.46,l2*.46);if(a<.06){o.push(q);continue}const r0=t/Math.tan(a/2),N=Math.max(2,Math.round(a/.14)),sg=Math.sign(d);let x=q[0]-(q[0]-p[0])/l1*t,y=q[1]-(q[1]-p[1])/l1*t;o.push([Math.round(x),Math.round(y)]);for(let k=0;k<N;k++){const g=h1+d*(k+.5)/N,c=2*r0*Math.sin(a/N/2);x+=Math.cos(g)*c;y+=Math.sin(g)*c;o.push([Math.round(x),Math.round(y)])}}o.push(w[w.length-1]);return o}
 function seaMap(name,full,names,seed){
  let mid=0;full.forEach((p,i)=>{if(Math.abs(p[0])<Math.abs(full[mid][0]))mid=i});
  return{name,sea:true,cell:14,hx:SEAX,hy:2800,seed,land:[],quay:[],start:{x:full[0][0]-200,y:full[0][1],h:180},
   ways:{[names[0]]:full.slice(0,mid+1).reverse(),[names[1]]:full.slice(mid)}};
 }
 PORTS.saaristo1=seaMap('Saaristomeri',seaPath(4711,0,300),['naantali','langnas'],4711);
-PORTS.saaristo2=seaMap('Ahvenanmaan saaristo',seaPath(1337,300,0),['langnas','kapellskar'],1337);
+PORTS.saaristo2=seaMap('Ahvenanmaan saaristo',arcs(seaPath(1337,300,0,HARD),650),['langnas','kapellskar'],1337);PORTS.saaristo2.cw=150;PORTS.saaristo2.arc=true;PORTS.saaristo2.land0=148;
 for(const k in PORTS){const P=PORTS[k];P.hx=P.hx||3000;P.hy=P.hy||3000;P.lines=[...Object.values(P.ways),...Object.values(P.links||{})];P.all=[...P.quay,...(P.solid||[])];
  for(const p of P.all)p.bb=[Math.min(...p.map(a=>a[0])),Math.min(...p.map(a=>a[1])),Math.max(...p.map(a=>a[0])),Math.max(...p.map(a=>a[1]))]}
 const nearPolys=(P,x,y)=>P.all.filter(p=>x>p.bb[0]-130&&x<p.bb[2]+130&&y>p.bb[1]-130&&y<p.bb[3]+130);
@@ -208,7 +211,7 @@ function build(P,thumb){
   const u=(x*.45+y*.89),v=(x*.89-y*.45),wx=fbm(x/420,y/420,seed+40,2)-.5,wy=fbm(x/420,y/420,seed+50,2)-.5;
   let isl=-300;if(wd>190&&!P.geo){const n=fbm(u/620+wx*.9,v/330+wy*.9,seed,5);isl=(n-(P.sea?.535:.6))*900;
    const k=fbm(u/105+wx,v/70+wy,seed+20,3);isl=Math.max(isl,(k-.70)*240)}
-  if(P.sea)f=Math.min(isl,wd-215-wx*160);
+  if(P.sea)f=Math.min(isl,wd-(P.land0||215)-wx*(P.land0?70:160));
   else{const a=i/q,c=j/q,ia=a|0,ic=c|0,fa=a-ia,fc=c-ic,o=ic*cx+ia,m=(C[o]*(1-fa)+C[o+1]*fa)*(1-fc)+(C[o+cx]*(1-fa)+C[o+cx+1]*fa)*fc,bd=Math.hypot(x-b.x,y-b.y),fade=sst(240,650,bd);
    f=m+(fbm(x/260,y/260,seed+3,5)-.5)*(P.geo?150:230)*fade;if(bd>400)f=Math.min(f,wd-(P.cw||150));if(!P.geo)f=Math.max(f,Math.min(isl,wd-240-wx*120,bd-900))}
   f=Math.min(f,openSea(P,x,y)+(wx+wy)*220);F[j*nx+i]=f}
@@ -411,7 +414,10 @@ function pilot(){
  const dir=s=>{const p=atS(R.way,s),q=atS(R.way,s+40);return Math.atan2(q[1]-p[1],q[0]-p[0])};
  /* tuleva käännös näytölle ja nopeusrajoitus tiukkoihin mutkiin */
  S.turn=null;for(let d=100;d<=1400&&a.s+d<a.len;d+=100){const x=wrap(dir(a.s+d)-dir(a.s))/D;if(Math.abs(x)>12){S.turn={deg:x,dist:d};break}}
- S.limit=0;let sv=0;for(let i=1;i<R.way.length-1;i++){const p=R.way[i-1],q=R.way[i],n=R.way[i+1];sv+=Math.hypot(q[0]-p[0],q[1]-p[1]);const turn=Math.abs(wrap(Math.atan2(n[1]-q[1],n[0]-q[0])-Math.atan2(q[1]-p[1],q[0]-p[0])))/D;if(turn>33&&sv-a.s<550&&sv-a.s>-400)S.limit=12}
+ S.limit=0;let sv=0;for(let i=1;i<R.way.length-1;i++){const p=R.way[i-1],q=R.way[i],n=R.way[i+1];sv+=Math.hypot(q[0]-p[0],q[1]-p[1]);const turn=Math.abs(wrap(Math.atan2(n[1]-q[1],n[0]-q[0])-Math.atan2(q[1]-p[1],q[0]-p[0])))/D;if(turn>33&&sv-a.s<550+(turn>46?250:0)&&sv-a.s>-400)S.limit=Math.min(S.limit||99,turn>46?8:12)}
+ if(P.arc){let kk=0;for(let m=-90;m<=v*55+160;m+=30)kk=Math.max(kk,Math.abs(C.k[ix(m)]));S.limit=kk>1/720?8:kk>1/1300?12:0;
+  /* tulevan kaaren koko kulma, ei vain sen alku */
+  S.turn=null;for(let i=bi;i<=ix(1400);i++){const q=C.k[i];if(Math.abs(q)<1/2600)continue;let g=0,j=i;for(;j<C.N&&C.k[j]*q>0&&Math.abs(C.k[j])>1/4000;j++)g+=C.k[j]*C.ds;if(Math.abs(g)/D>12){S.turn={deg:g/D,dist:Math.round((i-bi)*C.ds/50)*50};break}i=j}}
 }
 function transfer(nb){
  const from=S.key,w=PORTS[nb].ways[from],g=w[w.length-1],q=w[w.length-2],n=Math.hypot(q[0]-g[0],q[1]-g[1]),dx=(q[0]-g[0])/n,dy=(q[1]-g[1])/n;
@@ -1500,7 +1506,7 @@ function hud(){
  else if(S.t-S.hit<3&&S.hit>0)m=(S.hitV<.4?'Pehmeä kosketus ':S.hitV<1.543?'Kolahdus ':'Törmäys ')+(S.hitV*1.944).toFixed(1)+' kn'+(S.hitV<1.543?', ei vaurioita':'');
  else if(S.t-S.noteT<6*SPEEDS[warp]&&S.note)m=S.note;
  else if(e2&&!env.automoor)m='Paikallaan. Automaattikiinnitys ei ole käytössä.';
- else if(S.ap&&S.turn)m=`Autopilotti: käännös ${Math.abs(S.turn.deg).toFixed(0)}° ${S.turn.deg>0?'SB':'BB'}, ${S.turn.dist} m`;
+ else if(S.ap&&S.turn)m=`Autopilotti: käännös ${Math.abs(S.turn.deg).toFixed(0)}° ${S.turn.deg>0?'SB':'BB'}${S.turn.dist>0?', '+S.turn.dist+' m':' jäljellä'}`;
  else if(guide&&pred.hit&&Math.hypot(S.u,S.v)>.3)m='Törmäyskurssi: '+pred.hit+' s';
  if(S.fork&&(S.key!=='naantali'||S.y<2050||S.x>300))S.fork=false;if($('fork').hidden===!!S.fork)$('fork').hidden=!S.fork;if(S.fork)for(const b of $('fork').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.d===S.dest);$('msg').textContent=m;$('msg').hidden=!m||!!S.fork;
  $('moor').hidden=roBusy()||!(S.moored||(env.automoor&&e2));$('ramp').hidden=!(S.moored&&!S.pull&&!S.ro&&P.berth);$('msg').classList.toggle('ok',S.moored&&S.ro?.ph==='done');$('moor').textContent=S.moored?'Irrota kiinnitys':'Kytke automaattikiinnitys';
