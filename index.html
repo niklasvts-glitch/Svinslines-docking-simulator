@@ -32,7 +32,7 @@ button:focus-visible{outline:2px solid var(--acc)}
 .sr{display:flex;gap:6px;align-items:flex-end}.sr>div{flex:1;min-width:0}.sr button{width:32px;height:32px;padding:0;margin-bottom:2px}
 #all0{width:100%;padding:3px;margin-top:2px}
 #aux{position:absolute;bottom:8px;left:calc(max(16px,env(safe-area-inset-left,0px)) + 203px);right:calc(max(16px,env(safe-area-inset-right,0px)) + var(--side) + 26px);display:flex;gap:8px;align-items:flex-end;justify-content:space-between;pointer-events:none;z-index:2}
-#app{--side:min(300px,40vw)}#app.aux{--side:min(232px,31vw)}#app.apmin #engines,#app.apmin #side{display:none}#app.apmin #aux{left:max(16px,env(safe-area-inset-left,0px))!important;right:max(16px,env(safe-area-inset-right,0px))!important}
+#app{--side:min(300px,40vw)}#app.aux{--side:min(232px,31vw)}#app.knmin #engines,#app.apmin #engines,#app.apmin #side{display:none}#app.apmin #aux{left:max(16px,env(safe-area-inset-left,0px))!important;right:max(16px,env(safe-area-inset-right,0px))!important}
 #radar{flex:1 1 0;min-width:0;max-width:min(42vh,400px);aspect-ratio:1;padding:0;border:0;background:none;border-radius:50%;pointer-events:auto;cursor:pointer;touch-action:manipulation}
 #radar canvas{position:static;display:block;width:100%;height:100%;border-radius:50%}
 #plot{flex:1 1 0;min-width:0;max-width:min(62vh,520px);height:min(42vh,400px);margin-left:auto;position:relative;overflow:hidden;border-radius:8px;border:1px solid #6f97ac;pointer-events:auto;box-shadow:0 2px 10px #0008}
@@ -47,6 +47,7 @@ button:focus-visible{outline:2px solid var(--acc)}
 @keyframes alarm{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){#alarm{animation:none}}
 #fork button[aria-pressed=true]{background:#ffc247;color:#12202c;border-color:#ffc247}#fork{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:92px;display:flex;gap:6px;align-items:center;padding:6px 8px;white-space:nowrap}#fork span{font-weight:700;padding:0 4px}#fork button{min-height:36px}
 #fps{position:absolute;left:50%;transform:translateX(-50%);top:4px;font:600 11px ui-monospace,monospace;color:#bff5d0;background:#000a;padding:2px 7px;border-radius:4px;pointer-events:none;white-space:nowrap}
+#upd{background:#1f7a4d;border-color:#8ff0b8}
 #zh{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-size:15px;color:#fff;text-shadow:0 1px 4px #000a;opacity:0;pointer-events:none}#app.zen #zh{animation:zh 5s both}@keyframes zh{0%,70%{opacity:.9}to{opacity:0}}#zen{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:92px;background:#3a2414cc;border-color:#ffb866;color:#ffdcae}#app.zen>:not(#c):not(#alarm):not(#menu):not(#zh):not(#fps){opacity:0;pointer-events:none!important;transition:opacity .6s}#app.zen>:not(#c) *{pointer-events:none!important}
 #cruise{left:max(16px,env(safe-area-inset-left,0px));top:50px;display:flex;gap:4px;align-items:center;padding:4px 5px;font-size:12px;color:var(--dim)}
 #cruise button{font-size:13px;padding:4px 7px}#cruise button[aria-pressed=true]{background:var(--acc);color:#1a1200}#cruise button.goal{background:var(--stbd);border-color:#8ff0b8;color:#04220f}
@@ -115,8 +116,9 @@ input[type=range]{width:100%;accent-color:var(--acc)}
  <div class="row" id="gfx"><span>Grafiikka</span></div><div class="sub" id="gfi" style="margin:0 0 4px"></div>
  <div class="row" id="starts"><span>Lähtö</span><button data-b="0" aria-pressed="true">Satama-alueelta</button><button data-b="1" aria-pressed="false">Laiturista</button></div>
  <div class="row" style="gap:14px"><label><input type="checkbox" id="eg" checked> Kartan reunalta seuraavaan karttaan</label><label><input type="checkbox" id="am" checked> Automaattikiinnitys</label><label><input type="checkbox" id="fpsc"> Näytä kuvanopeus</label></div>
- <div class="row" id="gorow"><button id="go">Aloita ajo</button><button id="res" hidden>Jatka ajoa</button></div>
+ <div class="row" id="gorow"><button id="go">Aloita ajo</button><button id="res" hidden>Jatka ajoa</button><button id="upd" hidden>Uusi versio saatavilla: päivitä</button></div>
  <div class="sub">Tietokoneella: Q/A = BB, W/S = SB, ←/→ = peräsin, Z/X = keulapotkurit, C/V = peräpotkurit, L = vipujen kytkentä, P = tauko, välilyönti = stop.</div>
+ <div class="sub">Versio <span id="ver">31.12.2026 klo 18.24</span></div>
 </div></div>
 </div>
 <script>
@@ -511,7 +513,7 @@ const setLink=on=>{linked=on;$('link').setAttribute('aria-pressed',on);$('ml').c
 $('link').onclick=()=>setLink(!linked);
 $('gd').onclick=()=>{guide=!guide;$('gd').setAttribute('aria-pressed',guide);$('gd').textContent='Nuolet'};
 $('stop').onclick=()=>{ctl.p=ctl.s=ctl.m=0};$('r0').onclick=()=>ctl.r=0;$('b0').onclick=()=>ctl.b=0;$('a0').onclick=()=>ctl.a=0;$('all0').onclick=()=>zero();
-const setAp=on=>{if(on&&!S.ap){/* sivupotkurit nollaan, autopilotti ottaa ne itse käyttöön mutkissa */ctl.b=ctl.a=0;S.tf=0;S.tmv=false;S.apBow=false;S.diff=0}S.ap=on;$('ap').setAttribute('aria-pressed',on)};
+const setAp=on=>{if(on&&!S.ap){setLink(false);/* sivupotkurit nollaan, autopilotti ottaa ne itse käyttöön mutkissa */ctl.b=ctl.a=0;S.tf=0;S.tmv=false;S.apBow=false;S.diff=0}S.ap=on;$('ap').setAttribute('aria-pressed',on)};
 $('ap').onclick=()=>{setAp(!S.ap);if(S.ap){S.note='Autopilotti: lähin väylä, suunta '+PORTS[apRoute().toward].name+'. Säädä koneet itse.';S.noteT=S.t}else ctl.r=0};
 $('r0').addEventListener('click',()=>setAp(false));$('tr').addEventListener('pointerdown',()=>setAp(false));
 const SPEEDS=[1,1.5,5,10];let warp=0;$('tm').onclick=()=>{warp=(warp+1)%SPEEDS.length;$('tm').textContent='Aika '+SPEEDS[warp]+'x'};
@@ -521,9 +523,11 @@ let headUp=true,lift=0,aft=0;const camMode=k=>{if(view3d&&k!==2)rest3();tune2.fr
  const up=e=>{pt.delete(e.pointerId);pin=0;if(mv<8&&e.type==='pointerup'){const t=performance.now();if(zen||view3d&&t-tap<350){zen=!zen;$('app').classList.toggle('zen',zen);tap=0}else tap=t}else tap=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('wheel',e=>{if(view3d){e.preventDefault();orb.dist=Math.max(.35,Math.min(3.2,orb.dist*Math.exp(-e.deltaY*.0012)))}},{passive:false})}
 $('zi').onclick=()=>{if(view3d&&!full){orb.dist=Math.min(3.2,orb.dist*1.25);return}full=false;zoom=Math.min(4,zoom*1.35)};$('zo').onclick=()=>{if(view3d&&!full){orb.dist=Math.max(.35,orb.dist/1.25);return}full=false;zoom=Math.max(.2,zoom/1.35)};$('zf').onclick=()=>full=!full;
 /* piilotettuna myös vivut ja ohjaimet katoavat autopilotin ajaksi ja palaavat heti, kun se kytkeytyy pois */
-const clean=()=>$('app').classList.toggle('apmin',$('btns').classList.contains('min')&&S.ap);
+const clean=()=>{const m=$('btns').classList.contains('min'),a=$('app').classList;a.toggle('apmin',m&&S.ap);/* pelkkä nopeuden autopilotti: vain kaasut piiloon */a.toggle('knmin',m&&!S.ap&&S.cruise>0)};
 $('hb').onclick=()=>{const m=$('btns').classList.toggle('min');$('hb').textContent=m?'Napit':'Piilota';$('hb').setAttribute('aria-pressed',m);clean()};
 for(const b of $('fork').querySelectorAll('button'))b.onclick=()=>{S.dest=b.dataset.d;S.lk=false};
+/* nettisivulla: puhelin voi näyttää vanhaa sivua muistista, joten uusi versio tarkistetaan ja tarjotaan */
+if(/github\.io$/.test(location.hostname)){const look=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(q=>q.ok?q.text():'').then(v=>{v=v.trim();if(v&&v!==$('ver').textContent){$('upd').hidden=false;$('upd').onclick=()=>location.replace(location.pathname+'?v='+Date.now())}}).catch(()=>{});look();document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()})}
 $('dm').onclick=()=>{const h=$('dcell').hidden=!$('dcell').hidden;$('dm').setAttribute('aria-pressed',!h)};
 let paused=false;const setPause=on=>{paused=on;$('ps').setAttribute('aria-pressed',on);$('ps').textContent=on?'Jatka':'Tauko'};$('ps').onclick=()=>setPause(!paused);
 $('bm').onclick=()=>{running=false;$('menu').hidden=false;$('menu').style.display='';$('res').hidden=false;mapImage()};
