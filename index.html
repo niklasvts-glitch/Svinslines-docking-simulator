@@ -409,7 +409,7 @@ function pilot(){
  const dir=s=>{const p=atS(R.way,s),q=atS(R.way,s+40);return Math.atan2(q[1]-p[1],q[0]-p[0])};
  /* tuleva käännös näytölle ja nopeusrajoitus tiukkoihin mutkiin */
  S.turn=null;for(let d=100;d<=1400&&a.s+d<a.len;d+=100){const x=wrap(dir(a.s+d)-dir(a.s))/D;if(Math.abs(x)>12){S.turn={deg:x,dist:d};break}}
- S.limit=0;let sv=0;for(let i=1;i<R.way.length-1;i++){const p=R.way[i-1],q=R.way[i],n=R.way[i+1];sv+=Math.hypot(q[0]-p[0],q[1]-p[1]);const turn=Math.abs(wrap(Math.atan2(n[1]-q[1],n[0]-q[0])-Math.atan2(q[1]-p[1],q[0]-p[0])))/D;if(turn>33&&sv-a.s<550&&sv-a.s>-400)S.limit=8}
+ S.limit=0;let sv=0;for(let i=1;i<R.way.length-1;i++){const p=R.way[i-1],q=R.way[i],n=R.way[i+1];sv+=Math.hypot(q[0]-p[0],q[1]-p[1]);const turn=Math.abs(wrap(Math.atan2(n[1]-q[1],n[0]-q[0])-Math.atan2(q[1]-p[1],q[0]-p[0])))/D;if(turn>33&&sv-a.s<550&&sv-a.s>-400)S.limit=12}
 }
 function transfer(nb){
  const from=S.key,w=PORTS[nb].ways[from],g=w[w.length-1],q=w[w.length-2],n=Math.hypot(q[0]-g[0],q[1]-g[1]),dx=(q[0]-g[0])/n,dy=(q[1]-g[1])/n;
