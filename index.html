@@ -91,7 +91,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 <div id="msg" class="p" hidden></div>
 <button id="moor" hidden></button>
 <button id="ramp" hidden>Avaa peräportti ja aloita lastaus</button>
-<div id="cruise" class="p" aria-label="Nopeuden autopilotti"><button data-kn="3" aria-pressed="false">3 kn</button><button data-kn="8" aria-pressed="false">8 kn</button><button data-kn="12" aria-pressed="false">12 kn</button><button data-kn="16" aria-pressed="false">16 kn</button><button data-kn="20" aria-pressed="false">20 kn</button></div>
+<div id="cruise" class="p" aria-label="Nopeuden autopilotti"><button data-kn="4" aria-pressed="false">4 kn</button><button data-kn="8" aria-pressed="false">8 kn</button><button data-kn="12" aria-pressed="false">12 kn</button><button data-kn="16" aria-pressed="false">16 kn</button><button data-kn="20" aria-pressed="false">20 kn</button></div>
 <div id="engines" class="p">
  <div class="lev"><div class="trk" id="tp"></div><div class="lbl" style="justify-content:center;color:var(--port)">BB <b id="lp">0</b></div></div>
  <div class="lev"><div class="trk" id="ts"></div><div class="lbl" style="justify-content:center;color:var(--stbd)">SB <b id="ls">0</b></div></div>
@@ -118,7 +118,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
  <div class="row" style="gap:14px"><label><input type="checkbox" id="eg" checked> Kartan reunalta seuraavaan karttaan</label><label><input type="checkbox" id="am" checked> Automaattikiinnitys</label><label><input type="checkbox" id="fpsc"> Näytä kuvanopeus</label></div>
  <div class="row" id="gorow"><button id="go">Aloita ajo</button><button id="res" hidden>Jatka ajoa</button><button id="upd" hidden>Uusi versio saatavilla: päivitä</button></div>
  <div class="sub">Tietokoneella: Q/A = BB, W/S = SB, ←/→ = peräsin, Z/X = keulapotkurit, C/V = peräpotkurit, L = vipujen kytkentä, P = tauko, välilyönti = stop.</div>
- <div class="sub">Versio <span id="ver">31.12.2026 klo 18.52</span></div>
+ <div class="sub">Versio <span id="ver">31.12.2026 klo 18.58</span></div>
 </div></div>
 </div>
 <script>
@@ -395,7 +395,7 @@ function curve(P,id,way){
 const AP={sm:23,db:2.2,R:1100,c1:1.72,k1:.05,De:170,Dv:110,Tc:9.6,kt:4,ki:0};
 function pilot(){
  const R=apRoute(),a=along(R.way,S.x,S.y),v=Math.max(0,S.u);
- if(R.toward===S.key&&S.cruise){const left=a.len-a.s,lim=left<1100?3:left<(P.geo?4300:2100)?8:99;if(S.cruise>lim){setCruise(lim);S.note=(P.geo&&lim===8?'Kapea väylä':'Satama lähestyy')+': nopeustavoite '+lim+' kn';S.noteT=S.t}}
+ if(R.toward===S.key&&S.cruise){const left=a.len-a.s,lim=left<1100?4:left<(P.geo?4300:2100)?8:99;if(S.cruise>lim){setCruise(lim);S.note=(P.geo&&lim===8?'Kapea väylä':'Satama lähestyy')+': nopeustavoite '+lim+' kn';S.noteT=S.t}}
  if(R.toward===S.key&&a.len-a.s<450){S.ap=false;S.apAlarm=true;ctl.r=0;S.note=S.cruise?'Peräsinautopilotti pois: ohjaa käsin, nopeudenpidin '+S.cruise+' kn':'Autopilotti pois: satama edessä, ohjaa käsin';S.noteT=S.t;return}
  const C=curve(P,R.id,R.way);let bi=0,bd=1e18;for(let i=0;i<=C.N;i++){const d=(C.x[i]-S.x)**2+(C.y[i]-S.y)**2;if(d<bd){bd=d;bi=i}}
  const ix=m=>Math.max(0,Math.min(C.N,Math.round(bi+m/C.ds)));
