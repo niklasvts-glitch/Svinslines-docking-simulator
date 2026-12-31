@@ -46,7 +46,8 @@ button:focus-visible{outline:2px solid var(--acc)}
 #alarm{position:absolute;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 0 5px #ff2a2a,inset 0 0 70px 14px #ff1a1acc;animation:alarm 1.1s ease-in-out infinite}#alarm b{position:absolute;left:50%;top:50px;transform:translateX(-50%);background:#c81414;color:#fff;padding:3px 12px;border-radius:5px;font-size:15px;white-space:nowrap}
 @keyframes alarm{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){#alarm{animation:none}}
 #fork button[aria-pressed=true]{background:#ffc247;color:#12202c;border-color:#ffc247}#fork{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:92px;display:flex;gap:6px;align-items:center;padding:6px 8px;white-space:nowrap}#fork span{font-weight:700;padding:0 4px}#fork button{min-height:36px}
-#zh{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-size:15px;color:#fff;text-shadow:0 1px 4px #000a;opacity:0;pointer-events:none}#app.zen #zh{animation:zh 5s both}@keyframes zh{0%,70%{opacity:.9}to{opacity:0}}#zen{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:92px;background:#3a2414cc;border-color:#ffb866;color:#ffdcae}#app.zen>:not(#c):not(#alarm):not(#menu):not(#zh){opacity:0;pointer-events:none!important;transition:opacity .6s}#app.zen>:not(#c) *{pointer-events:none!important}
+#fps{position:absolute;left:50%;transform:translateX(-50%);top:4px;font:600 11px ui-monospace,monospace;color:#bff5d0;background:#000a;padding:2px 7px;border-radius:4px;pointer-events:none;white-space:nowrap}
+#zh{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-size:15px;color:#fff;text-shadow:0 1px 4px #000a;opacity:0;pointer-events:none}#app.zen #zh{animation:zh 5s both}@keyframes zh{0%,70%{opacity:.9}to{opacity:0}}#zen{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:92px;background:#3a2414cc;border-color:#ffb866;color:#ffdcae}#app.zen>:not(#c):not(#alarm):not(#menu):not(#zh):not(#fps){opacity:0;pointer-events:none!important;transition:opacity .6s}#app.zen>:not(#c) *{pointer-events:none!important}
 #cruise{left:max(16px,env(safe-area-inset-left,0px));top:50px;display:flex;gap:4px;align-items:center;padding:4px 5px;font-size:12px;color:var(--dim)}
 #cruise button{font-size:13px;padding:4px 7px}#cruise button[aria-pressed=true]{background:var(--acc);color:#1a1200}#cruise button.goal{background:var(--stbd);border-color:#8ff0b8;color:#04220f}
 #engines{left:max(16px,env(safe-area-inset-left,0px));bottom:8px;padding:5px;display:flex;gap:6px}
@@ -85,7 +86,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 </div>
 <div id="btns"><button id="bm">Valikko</button><button id="ps" aria-pressed="false">Tauko</button><button id="tm" aria-label="Ajan nopeus">Aika 1x</button><button id="hb" aria-pressed="false">Piilota</button><button id="zi" aria-label="Lähennä">+</button><button id="zo" aria-label="Loitonna">−</button><button id="zf">Koko</button><button id="cam" aria-pressed="true">Keula ylös</button><button id="dm" aria-pressed="false">Vauriot</button><button id="gd" aria-pressed="false">Nuolet</button><button id="pl" aria-pressed="false">Plotteri</button><button id="rd" aria-pressed="false">Tutka</button><button id="ap" aria-pressed="false">Autopilotti</button></div>
 <div id="alarm" role="alert" hidden><b>AUTOPILOTTI POIS</b></div>
-<div id="fork" class="p" hidden><span>Minne?</span><button data-d="naantali">Naantali</button><button data-d="turku">Turku</button></div><div id="zh">Napauta ruutua, niin napit palaavat</div>
+<div id="fork" class="p" hidden><span>Minne?</span><button data-d="naantali">Naantali</button><button data-d="turku">Turku</button></div><div id="fps" hidden></div><div id="zh">Napauta ruutua, niin napit palaavat</div>
 <div id="msg" class="p" hidden></div>
 <button id="moor" hidden></button>
 <button id="ramp" hidden>Avaa peräportti ja aloita lastaus</button>
@@ -113,7 +114,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
  <div class="row" id="tods"><span>Aika</span></div>
  <div class="row" id="gfx"><span>Grafiikka</span></div><div class="sub" id="gfi" style="margin:0 0 4px"></div>
  <div class="row" id="starts"><span>Lähtö</span><button data-b="0" aria-pressed="true">Satama-alueelta</button><button data-b="1" aria-pressed="false">Laiturista</button></div>
- <div class="row" style="gap:14px"><label><input type="checkbox" id="eg" checked> Kartan reunalta seuraavaan karttaan</label><label><input type="checkbox" id="am" checked> Automaattikiinnitys</label></div>
+ <div class="row" style="gap:14px"><label><input type="checkbox" id="eg" checked> Kartan reunalta seuraavaan karttaan</label><label><input type="checkbox" id="am" checked> Automaattikiinnitys</label><label><input type="checkbox" id="fpsc"> Näytä kuvanopeus</label></div>
  <div class="row" id="gorow"><button id="go">Aloita ajo</button><button id="res" hidden>Jatka ajoa</button></div>
  <div class="sub">Tietokoneella: Q/A = BB, W/S = SB, ←/→ = peräsin, Z/X = keulapotkurit, C/V = peräpotkurit, L = vipujen kytkentä, P = tauko, välilyönti = stop.</div>
 </div></div>
@@ -611,7 +612,7 @@ float wav(vec2 w,float amp,float wp){vec2 q=vec2(dot(w,uW),dot(w,vec2(-uW.y,uW.x
 /* laivan aallot */
 float wake(vec2 w,out float foam){float c=cos(uShip.z),s=sin(uShip.z);vec2 r=w-uShip.xy;r=vec2(r.x*c+r.y*s,-r.x*s+r.y*c);float v=uShip.w,xb=112.-r.x,y=abs(r.y);foam=0.;if(v<.6||xb<0.||xb>1700.||y>620.)return 0.;
  float lam=max(7.,.43*v*v),e=xb*.33+6.,k=6.2832/lam,p=min(1.,v/8.);
- float en=smoothstep(e+10.,e-3.,y)*exp(-xb/800.)*p;
+ float en=smoothstep(e+10.,e-3.,y)*exp(-xb/800.)*p*min(1.,v/5.)*min(1.,v/5.);
  float arm=exp(-pow((y-e*.93)/(7.+xb*.05),2.));
  float h=(sin((xb*.8+y*1.15)*k)*arm*1.1+sin(xb*k)*.35*smoothstep(e,0.,y))*en*fade(lam);
  float b=xb-229.;if(b>0.){float wd=13.+b*.035;foam=smoothstep(wd,wd*.45,y)*exp(-b/430.)*p;}
@@ -753,6 +754,8 @@ void main(){
  col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.12);
  col+=(h1(gl_FragCoord.xy+fract(uT)*61.)-.5)*.012;
  gl_FragColor=vec4(col,1);}`;
+/* 3D käyttää kuvista omia kopioitaan: selain voi siirtää WebGL:ään luetun kuvan hitaaseen muistiin, eikä se saa koskea ylhäältä-näkymän kuviin */
+let own3=new Map();const own=c=>{if(!c||!c.getContext)return c;let o=own3.get(c);if(!o){o=mk(c.width,c.height,x=>x.drawImage(c,0,0));own3.set(c,o)}return o};
 /* ylhäältä- ja 3D-näkymällä on omat piirtopintansa, varjostimensa ja asetuksensa, joten ne eivät vaikuta toisiinsa */
 let glc=null,gl=null,U={},glScale=1,glTex={};
 function makeGL(three){const glc=document.createElement('canvas');let gl=null;const U={};const SRC=three?FRAG.replace('uniform float uPm,','const float uPm=1.;uniform float '):FRAG.replace('uniform float uPm,','const float uPm=0.;uniform float ').replace(/GL_EXT_frag_depth/g,'GL_EI_KAYTOSSA');
@@ -764,11 +767,12 @@ try{gl=glc.getContext('webgl',{alpha:false,antialias:three,stencil:three,depth:t
   if(gl.getParameter(gl.MAX_TEXTURE_SIZE)<1700)gl=null;
   if(gl){const v=new Uint8Array(65536),t=new Uint8Array(262144);let q=12345;for(let i=0;i<65536;i++){q^=q<<13;q^=q>>>17;q^=q<<5;v[i]=q>>>11&255}for(let j=0;j<256;j++)for(let i=0;i<256;i++){const o=(j*256+i)*4,a=(i+1)&255,b=((j+1)&255)*256;t[o]=v[j*256+i];t[o+1]=v[j*256+a];t[o+2]=v[b+i];t[o+3]=v[b+a]}
    gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,t);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_2D,a,b);gl.activeTexture(gl.TEXTURE0)}}}catch(e){console.warn(e);gl=null}
-const o={glc,gl,U,tex:{}};glc.addEventListener('webglcontextlost',()=>{/* selain voi vapauttaa piirtopinnan taustalla: luodaan uusi */o.gl=null;if(three){ctx3=null;G3=null;GB=undefined}else{gl=null;setTimeout(()=>{const n=makeGL(false);if(n.gl){ctx2=n;useGL(n)}},400)}});return o}
+const o={glc,gl,U,tex:{}};glc.addEventListener('webglcontextlost',()=>{/* selain voi vapauttaa piirtopinnan taustalla: luodaan uusi */if(o.dead)return;o.gl=null;if(three){ctx3=null;G3=null;GB=undefined}else{gl=null;setTimeout(()=>{const n=makeGL(false);if(n.gl){ctx2=n;useGL(n)}},400)}});return o}
 let ctx2=null,ctx3=null,cur=null;
 const useGL=o=>{if(cur)cur.tex=glTex;cur=o;glc=o.glc;gl=o.gl;U=o.U;glTex=o.tex};
-/* 3D-pinnan muisti vapautetaan, kun näkymästä poistutaan */
-const rest3=()=>{if(!ctx3||!ctx3.gl)return;useGL(ctx3);if(GB)GB.bind(4,4);gl.bindFramebuffer(gl.FRAMEBUFFER,null);glc.width=glc.height=4;useGL(ctx2)};
+/* 3D:stä poistuttaessa kaikki sen varaama puretaan, ja ylhäältä-näkymä alkaa kuin pelin alussa */
+const kill=o=>{if(!o)return;const q=o.gl;o.dead=true;o.gl=null;if(q){const e=q.getExtension('WEBGL_lose_context');if(e)e.loseContext()}o.glc.width=o.glc.height=1};
+const rest3=()=>{if(!ctx3)return;if(G3&&G3.dc)G3.dc.width=G3.dc.height=1;kill(ctx3);ctx3=null;G3=null;GB=undefined;for(const c of own3.values())c.width=c.height=1;own3=new Map();const n=makeGL(false);if(n.gl){const o=ctx2;useGL(ctx2=n);kill(o)}cv.width=cv.height=1};
 /* ---- kohteet: mökit, laiturit, kokot, satamainfra ---- */
 const INFRA={
  turku:{pave:[[2890,-2135,3230,-1625]],box:[2740,-2160,3530,-1610],
@@ -1251,9 +1255,9 @@ let GB;function groundBuf(){if(GB!==undefined)return GB;GB=null;const dt=gl.getE
  o.bind(4,4);const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(ok)GB=o}catch(e){console.warn(e)}return GB}
 function init3(){if(G3)return G3;try{const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o},pr=gl.createProgram();
  gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS3));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS3));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));const u={},a={};for(const n of['uE','uRt','uUp','uFw','uX','uZ','uMir','uT','tS','tI','tA','uS3','uC3','uA3','uHz','uLit','uFog'])u[n]=gl.getUniformLocation(pr,n);for(const n of['aP','aN','aC','aU'])a[n]=gl.getAttribLocation(pr,n);
- const N=gq.N,dc=document.createElement('canvas');dc.width=dc.height=N;
+ const N=gq.N,dc=document.createElement('canvas');dc.width=dc.height=N;{const x=dc.getContext('2d'),o=x.drawImage;x.drawImage=function(c,...a){return o.call(x,own(c),...a)}}
  const tex=(img,mip)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);if(img)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const[p,q]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,q);if(mip){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}return t};
- gl.activeTexture(gl.TEXTURE3);const ship=tex(shipSpr);gl.activeTexture(gl.TEXTURE4);const at=tex(atlas(),1);gl.activeTexture(gl.TEXTURE2);const inf=tex(mk(4,4,()=>{}));gl.activeTexture(gl.TEXTURE1);const dec=tex(dc);gl.activeTexture(gl.TEXTURE0);
+ gl.activeTexture(gl.TEXTURE3);const ship=tex(own(shipSpr));gl.activeTexture(gl.TEXTURE4);const at=tex(atlas(),1);gl.activeTexture(gl.TEXTURE2);const inf=tex(mk(4,4,()=>{}));gl.activeTexture(gl.TEXTURE1);const dec=tex(dc);gl.activeTexture(gl.TEXTURE0);
  const buf=m=>{const b=gl.createBuffer(),d=m.data;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return{b,n:d.length/12}},tiles=m=>{const d=m.data,T=36,n=d.length/T,W=2000,key=new Int32Array(n),cnt={};for(let i=0;i<n;i++){const k=(Math.floor(d[i*T]/W)+64)*128+Math.floor(d[i*T+1]/W)+64;key[i]=k;cnt[k]=(cnt[k]||0)+1}const o=new Float32Array(d.length),ks=Object.keys(cnt).map(Number).sort((a,b)=>a-b),at={},list=[];let p=0;for(const k of ks){at[k]=p;list.push({x:((k>>7)-64+.5)*W,y:((k&127)-64+.5)*W,o:p*3,n:cnt[k]*3});p+=cnt[k]}for(let i=0;i<n;i++)o.set(d.subarray(i*T,i*T+T),at[key[i]]++*T);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,o,gl.STATIC_DRAW);return{b,n:d.length/12,list}};
  return G3={pr,u,a,ship,at,inf,dec,dc,N,buf,tiles,sm:buf(shipMesh()),dyn:gl.createBuffer(),map:null,mk:'',ik:''}}catch(e){console.warn(e);view3d=false;return null}}
 /* liikkuvat kohteet joka kuvassa */
@@ -1294,7 +1298,7 @@ function draw3D(dt,raw,W,H,d,T,sc,inf){
  gl3Scale=tune3.step(raw);
  const F=groundBuf(),q=Math.min(d,gq.g3)*gl3Scale,gw=Math.max(2,W*q|0),gh=Math.max(2,H*q|0),mq=F?Math.min(d,gq.mesh):q,cw=Math.max(2,W*mq|0),ch=Math.max(2,H*mq|0);if(glc.width!==cw||glc.height!==ch){glc.width=cw;glc.height=ch}
  bindGround(sc);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,M.dec);if(dirt){gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);if(M.al)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,M.dc);else{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,M.dc);M.al=true}gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)}
- gl.activeTexture(gl.TEXTURE2);const ik=S.key+env.tod;gl.bindTexture(gl.TEXTURE_2D,M.inf);if(M.ik!==ik){M.ik=ik;if(inf)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,inf.img)}
+ gl.activeTexture(gl.TEXTURE2);const ik=S.key+env.tod;gl.bindTexture(gl.TEXTURE_2D,M.inf);if(M.ik!==ik){M.ik=ik;if(inf)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,own(inf.img))}
  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,M.ship);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,M.at);gl.activeTexture(gl.TEXTURE0);
  if(M.key!==S.key){if(M.map)gl.deleteBuffer(M.map.b);M.map=M.tiles(mapMesh(S.key,sc,inf));M.key=S.key}
  if(F)F.bind(gw,gh);gl.viewport(0,0,gw,gh);groundUniforms(E[0],E[1],1,q,0,T,w,gw,gh);const zf=14000,zn=6,ZA=(zf+zn)/(zf-zn),ZB=-2*zf*zn/(zf-zn),fog=w.rain?1/2600:env.tod==='ilta'?1/13000:1/15000;
@@ -1498,7 +1502,7 @@ function hud(){
  if(S.apAlarm){S.apAlarm=false;alarmEnd=performance.now()+10000}if(S.ap||!running)alarmEnd=0;$('alarm').hidden=performance.now()>alarmEnd;
  $('ap').setAttribute('aria-pressed',S.ap);{const goal=S.cruise&&S.ap&&S.limit?Math.min(S.cruise,S.limit):S.cruise;for(const b of $('cruise').querySelectorAll('button')){const k=+b.dataset.kn;b.setAttribute('aria-pressed',k===S.cruise);b.classList.toggle('goal',!!goal&&k===goal)}}plotter();
 }
-let prev=0,acc=0,pf=0;let hudT=0,rdT=0,chT=0;
+let prev=0,acc=0,pf=0;let hudT=0,rdT=0,chT=0;const FM={n:0,t:0,js:0,mx:0,l:0};const meter=(t,js)=>{const on=$('fpsc').checked;if($('fps').hidden===on)$('fps').hidden=!on;if(!on)return;FM.n++;FM.js+=js;if(FM.l)FM.mx=Math.max(FM.mx,t-FM.l);FM.l=t;if(t-FM.t>500){$('fps').textContent=(view3d?'3D ':'2D ')+(FM.n*1000/(t-FM.t)).toFixed(0)+' fps · hitain '+FM.mx.toFixed(0)+' ms · laskenta '+(FM.js/FM.n).toFixed(1)+' ms · vesi '+Math.round((view3d?gl3Scale:glScale)*100)+' % · '+cv.width+'×'+cv.height+' · '+gq.name;FM.n=FM.js=FM.mx=0;FM.t=t}};
 /* fysiikka etenee 0,05 s askelin; piirto käyttää kahden viimeisen askeleen välistä paikkaa */
 const mark=()=>{S.o=[S.x,S.y,S.h];for(const b of S.boats){const o=b.o||(b.o=[0,0,0]);o[0]=b.x;o[1]=b.y;o[2]=b.h}for(const f of S.loss){const o=f.o||(f.o=[0,0]);o[0]=f.x;o[1]=f.y}};
 const keep=[];
@@ -1507,7 +1511,7 @@ const unblend=()=>{for(let i=0;i<keep.length;i+=4){const b=keep[i];b.x=keep[i+1]
 function loop(t){
  const dt=Math.min(.1,(t-prev)/1000||0);prev=t;
  const go=running&&!paused;if(S.wait){if(S.waitN>2){build(PORTS[S.wait]);scene(S.wait);infraOf(S.wait,env.tod);S.wait=null;S.waitN=0}else S.waitN=(S.waitN||0)+1}else if(go){acc+=dt*SPEEDS[warp];while(acc>=.05){if(acc<.1)mark();step(.05);acc-=.05}if(!S.moored&&t-chT>(gq===GFX.kevyt?30:15)){chT=t;churn()}}
- rdT+=paused?0:dt;blend(acc/.05);try{draw(paused?0:dt,(t-pf)/1000);if(radar&&t-(radarDraw.t||0)>28){radarDraw.t=t;radarDraw(rdT);rdT=0}else if(!radar)rdT=0;sl.forEach(x=>x());if(t-hudT>75){hudT=t;hud()}}finally{unblend()}pf=t;requestAnimationFrame(loop);
+ const js0=performance.now();rdT+=paused?0:dt;blend(acc/.05);try{draw(paused?0:dt,(t-pf)/1000);if(radar&&t-(radarDraw.t||0)>28){radarDraw.t=t;radarDraw(rdT);rdT=0}else if(!radar)rdT=0;sl.forEach(x=>x());if(t-hudT>75){hudT=t;hud()}}finally{unblend()}meter(t,performance.now()-js0);pf=t;requestAnimationFrame(loop);
 }
 const start=data=>{reset(data.key||'naantali');S.t=0;setTimeout(mapImage,30);if(data.state){Object.assign(S,data.state);Object.assign(ctl,data.ctl);Object.assign(env,data.env);sel=data.key;build(P);setWx(WX[env.wx]?env.wx:'tuulinen');close()}requestAnimationFrame(loop)};
 window.claude?.hot?.snapshot?.(()=>({key:S.key,state:S,ctl,env}));
