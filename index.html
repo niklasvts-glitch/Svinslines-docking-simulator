@@ -42,6 +42,7 @@ button:focus-visible{outline:2px solid var(--acc)}
 #wa{width:19px;height:19px;flex:none}.wr{display:flex;align-items:center;gap:4px}
 [hidden]{display:none!important}
 #msg{max-width:92%;z-index:3}
+#bump{align-self:flex-start;min-width:0;padding:5px 12px;border-radius:6px;background:#0b2233ee;border:1px solid #6f97ac;font-weight:600;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hud .grp{flex:none}@media(max-width:800px){#bump span{display:none}#bump{padding-inline:8px;font-size:13px}}#bump.hard{background:#a01818;border-color:#ff9a8a}
 #dc{display:block;position:static;width:92px;height:23px}#dcell b{color:var(--fg);font-variant-numeric:tabular-nums}
 #alarm{position:absolute;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 0 5px #ff2a2a,inset 0 0 70px 14px #ff1a1acc;animation:alarm 1.1s ease-in-out infinite}#alarm b{position:absolute;left:50%;top:50px;transform:translateX(-50%);background:#c81414;color:#fff;padding:3px 12px;border-radius:5px;font-size:15px;white-space:nowrap}
 @keyframes alarm{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){#alarm{animation:none}}
@@ -83,6 +84,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 <canvas id="c"></canvas>
 <div id="hud">
  <div class="grp"><div><div class="v" id="spd">0.0</div><div class="k">solmua eteen</div></div><div><div class="v" id="vb">0.00</div><div class="k">keula sivu m/s</div></div><div><div class="v" id="vs">0.00</div><div class="k">perä sivu m/s</div></div><div><div class="v" id="rot">0</div><div class="k">kääntö °/min</div></div></div>
+ <div id="bump" role="status" hidden></div>
  <div class="grp"><div><div class="v" id="dist">–</div><div class="k">paikalle</div></div><div><div class="wr"><svg id="wa" viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11.5" fill="#06111a"/><path d="M0-9.5 5.2-1.5H1.7V9H-1.7V-1.5H-5.2Z" fill="#ffc247"/></svg><div class="v" id="wnd">0</div></div><div class="k">tuuli</div></div><div id="dcell" hidden><canvas id="dc" width="184" height="46"></canvas><div class="k">vauriot <b id="dmg">0 %</b></div></div></div>
 </div>
 <div id="btns"><button id="bm">Valikko</button><button id="ps" aria-pressed="false">Tauko</button><button id="tm" aria-label="Ajan nopeus">Aika 1x</button><button id="hb" aria-pressed="false">Piilota</button><button id="zi" aria-label="Lähennä">+</button><button id="zo" aria-label="Loitonna">−</button><button id="zf">Koko</button><button id="cam" aria-pressed="true">Keula ylös</button><button id="dm" aria-pressed="false">Vauriot</button><button id="gd" aria-pressed="false">Nuolet</button><button id="pl" aria-pressed="false">Plotteri</button><button id="rd" aria-pressed="false">Tutka</button><button id="ap" aria-pressed="false">Autopilotti</button></div>
@@ -119,7 +121,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
  <div class="row" style="gap:14px"><label><input type="checkbox" id="eg" checked> Kartan reunalta seuraavaan karttaan</label><label><input type="checkbox" id="am" checked> Automaattikiinnitys</label><label><input type="checkbox" id="fpsc"> Näytä kuvanopeus</label></div>
  <div class="row" id="gorow"><button id="go">Aloita ajo</button><button id="res" hidden>Jatka ajoa</button><button id="upd" hidden>Uusi versio saatavilla: päivitä</button></div>
  <div class="sub">Tietokoneella: Q/A = BB, W/S = SB, ←/→ = peräsin, Z/X = keulapotkurit, C/V = peräpotkurit, L = vipujen kytkentä, P = tauko, välilyönti = stop.</div>
- <div class="sub">Versio <span id="ver">1.1.2027 klo 13.30</span></div>
+ <div class="sub">Versio <span id="ver">1.1.2027 klo 14.28</span></div>
 </div></div>
 </div>
 <script>
@@ -525,6 +527,7 @@ let headUp=true,lift=0,aft=0;const camMode=k=>{if(view3d&&k!==2)rest3();tune2.fr
  const up=e=>{pt.delete(e.pointerId);pin=0;if(mv<8&&e.type==='pointerup'){const t=performance.now();if(zen||view3d&&t-tap<350){zen=!zen;$('app').classList.toggle('zen',zen);tap=0}else tap=t}else tap=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('wheel',e=>{if(view3d){e.preventDefault();orb.dist=Math.max(.35,Math.min(3.2,orb.dist*Math.exp(-e.deltaY*.0012)))}},{passive:false})}
 $('zi').onclick=()=>{if(view3d&&!full){orb.dist=Math.min(3.2,orb.dist*1.25);return}full=false;zoom=Math.min(4,zoom*1.35)};$('zo').onclick=()=>{if(view3d&&!full){orb.dist=Math.max(.35,orb.dist/1.25);return}full=false;zoom=Math.max(.2,zoom/1.35)};$('zf').onclick=()=>full=!full;
 /* piilotettuna myös vivut ja ohjaimet katoavat autopilotin ajaksi ja palaavat heti, kun se kytkeytyy pois */
+const hudB={hit:undefined,v:0,till:0};
 const clean=()=>{const m=$('btns').classList.contains('min'),a=$('app').classList;a.toggle('apmin',m&&S.ap);/* pelkkä nopeuden autopilotti: vain kaasut piiloon */a.toggle('knmin',m&&!S.ap&&S.cruise>0)};
 $('hb').onclick=()=>{const m=$('btns').classList.toggle('min');$('hb').textContent=m?'Napit':'Piilota';$('hb').setAttribute('aria-pressed',m);clean()};
 for(const b of $('fork').querySelectorAll('button'))b.onclick=()=>{S.dest=b.dataset.d;S.lk=false};
@@ -1529,13 +1532,14 @@ function hud(){
  $('la').textContent=(ctl.a?(ctl.a>0?'SB ':'BB '):'')+Math.abs(ctl.a*100).toFixed(0)+' %';
  $('lb').textContent=(ctl.b?(ctl.b>0?'SB ':'BB '):'')+Math.abs(ctl.b*100).toFixed(0)+' %';
 
+ /* kosketus näkyy ylimpänä mittarien välissä 2 sekuntia; jatkuva hankaus ei pidä sitä ruudulla */
+ {const B=hudB,now=performance.now();if(S.hit!==B.hit){const n=S.hit>0&&(B.hit===undefined||S.hit<B.hit||S.hit-B.hit>4||S.hitV>B.v+.3);B.hit=S.hit;if(n){B.v=S.hitV;B.till=now+2000;const k=(S.hitV*1.944).toFixed(1).replace('.',',')+' kn',h=S.hitV>=1.543;$('bump').innerHTML=h?'Törmäys '+k:(S.hitV<.4?'Kosketus ':'Kolahdus ')+k+'<span>, ei vaurioita</span>';$('bump').classList.toggle('hard',h)}}const on=now<B.till;if($('bump').hidden===on)$('bump').hidden=!on;if(on)$('fps').hidden=true}
  let m='';const e2=canMoor();
  if(S.wait)m='Ladataan seuraavaa karttaa…';
  else if(paused)m='Tauolla';
  else if(S.moored&&S.pull)m='Automaattikiinnitys vetää laivan paikalleen';
  else if(S.moored&&S.ro){const o=S.ro,N=RO.N;m={open:'Peräportti avautuu',off:`Puretaan ajoneuvoja ${o.out}/${N}`,on:`Lastataan ajoneuvoja ${o.in}/${N}`,close:'Peräportti sulkeutuu',done:'Lastaus valmis, voit lähteä!'}[o.ph]}
  else if(S.moored)m=S.t>5?`Kiinnitetty. Ajoaika ${Math.floor(S.t/60)} min ${Math.floor(S.t%60)} s, vauriot ${S.dmg.toFixed(0)} %`:'Laiturissa. Irrota kiinnitys ja lähde.';
- else if(S.t-S.hit<3&&S.hit>0)m=(S.hitV<.4?'Pehmeä kosketus ':S.hitV<1.543?'Kolahdus ':'Törmäys ')+(S.hitV*1.944).toFixed(1)+' kn'+(S.hitV<1.543?', ei vaurioita':'');
  else if(S.t-S.noteT<6*SPEEDS[warp]&&S.note)m=S.note;
  else if(e2&&!env.automoor)m='Paikallaan. Automaattikiinnitys ei ole käytössä.';
  else if(S.ap&&S.turn)m=`Autopilotti: käännös ${Math.abs(S.turn.deg).toFixed(0)}° ${S.turn.deg>0?'SB':'BB'}${S.turn.dist>0?', '+S.turn.dist+' m':' jäljellä'}`;
