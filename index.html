@@ -116,12 +116,13 @@ input[type=range]{width:100%;accent-color:var(--acc)}
  <div class="set"><span>Lasti</span><input id="ld" type="range" min="0" max="12540" step="190" value="6270"><b id="ldo"></b></div>
  <div class="row" id="tods"><span>Aika</span></div>
  <div class="row" id="gfx"><span>Grafiikka</span></div><div class="sub" id="gfi" style="margin:0 0 4px"></div>
+ <div class="row" id="fpr"><span>Kuvanopeus</span></div><div class="sub" id="fpi" style="margin:0 0 4px"></div>
  <div class="row" id="aas"><span>Reunat 3D:ssä</span></div><div class="sub" id="aai" style="margin:0 0 4px"></div>
  <div class="row" id="starts"><span>Lähtö</span><button data-b="0" aria-pressed="true">Satama-alueelta</button><button data-b="1" aria-pressed="false">Laiturista</button></div>
  <div class="row" style="gap:14px"><label><input type="checkbox" id="eg" checked> Kartan reunalta seuraavaan karttaan</label><label><input type="checkbox" id="am" checked> Automaattikiinnitys</label><label><input type="checkbox" id="fpsc"> Näytä kuvanopeus</label></div>
  <div class="row" id="gorow"><button id="go">Aloita ajo</button><button id="res" hidden>Jatka ajoa</button><button id="upd" hidden>Uusi versio saatavilla: päivitä</button></div>
  <div class="sub">Tietokoneella: Q/A = BB, W/S = SB, ←/→ = peräsin, Z/X = keulapotkurit, C/V = peräpotkurit, L = vipujen kytkentä, P = tauko, välilyönti = stop.</div>
- <div class="sub">Versio <span id="ver">1.1.2027 klo 14.28</span></div>
+ <div class="sub">Versio <span id="ver">1.1.2027 klo 20.24</span></div>
 </div></div>
 </div>
 <script>
@@ -588,14 +589,17 @@ addEventListener('keydown',e=>{if(!running)return;const k=e.key.toLowerCase(),m=
 /* ---------- grafiikkatasot ---------- */
 const GFX={kevyt:{name:'Kevyt',info:'Kevein: ei peilikuvaa eikä lokkeja, pehmeämpi vesi',dpr:1.25,g2:.95,g3:.8,mesh:1.25,dec:150,N:768,gull:0,mir:0,vig:0,far:3800,foam:450,st:8,rich:0},
  normaali:{name:'Normaali',info:'Tasapaino tarkkuuden ja sujuvuuden välillä',dpr:1.75,g2:1.3,g3:1.05,mesh:1.6,dec:100,N:1024,gull:0,mir:1,vig:1,far:5500,foam:900,st:11,rich:1},
- ultra:{name:'Ultra',info:'Täysi tarkkuus, lokit ja kaukaisetkin yksityiskohdat. Vaatii tehokkaan puhelimen.',dpr:2.5,g2:2,g3:1.7,mesh:2.5,dec:50,N:1536,gull:1,mir:1,vig:1,far:12000,foam:1500,st:16,rich:1}};
+ ultra:{name:'Ultra',info:'Täysi tarkkuus, lokit ja kaukaisetkin yksityiskohdat. Vaatii tehokkaan puhelimen.',dpr:2.5,g2:2,g3:1.7,mesh:2.5,dec:80,N:1280,gull:1,mir:1,vig:1,far:9000,foam:1100,st:16,rich:1}};
+let fpsT=60;const setFps=n=>{fpsT=n;$('fpi').textContent=n===30?'Säästää akkua ja viilentää puhelinta. Kamera liikkuu vähemmän sulavasti.':'Sulavin. Tarkkuus laskee itsestään, jos puhelin ei muuten pysy 60:ssä.';for(const b of $('fpr').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.k===n);try{localStorage.setItem('svins-fps',n)}catch(_){}};
+for(const n of[30,60]){const b=document.createElement('button');b.textContent=n+' fps';b.dataset.k=n;b.onclick=()=>{setFps(n);tune2.fresh();tune3.fresh()};$('fpr').append(b)}
+{let n=60;try{n=+localStorage.getItem('svins-fps')||60}catch(_){}setFps(n===30?30:60)}
 let gq=GFX.normaali;const setGfx=k=>{gq=GFX[k]||GFX.normaali;$('gfi').textContent=gq.info;for(const b of $('gfx').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.k===k);try{localStorage.setItem('svins-gfx',k)}catch(_){}};
-for(const k in GFX){const b=document.createElement('button');b.textContent=GFX[k].name;b.dataset.k=k;b.onclick=()=>setGfx(k);$('gfx').append(b)}
+for(const k in GFX){const b=document.createElement('button');b.textContent=GFX[k].name;b.dataset.k=k;b.onclick=()=>{setGfx(k);tune2.reset();tune3.reset()};$('gfx').append(b)}
 {let k='normaali';try{k=localStorage.getItem('svins-gfx')||k}catch(_){}setGfx(GFX[k]?k:'normaali')}
 /* reunanpehmennys, vain 3D-näkymässä */
 const AAQ={pois:{name:'Pois',info:'Ei lisäpehmennystä. Kevein.'},normaali:{name:'Normaali',info:'Pehmentää sahalaitaiset reunat valmiista kuvasta.',fx:1},paras:{name:'Paras',info:'Lisäksi piirtää kuvan lähes näytön täydellä tarkkuudella. Vaatii tehokkaan puhelimen.',fx:1,best:1}};
 let aaq=AAQ.normaali;const setAA=k=>{aaq=AAQ[k];$('aai').textContent=aaq.info;for(const b of $('aas').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.k===k);try{localStorage.setItem('svins-aa',k)}catch(_){}};
-for(const k in AAQ){const b=document.createElement('button');b.textContent=AAQ[k].name;b.dataset.k=k;b.onclick=()=>setAA(k);$('aas').append(b)}
+for(const k in AAQ){const b=document.createElement('button');b.textContent=AAQ[k].name;b.dataset.k=k;b.onclick=()=>{setAA(k);tune3.reset()};$('aas').append(b)}
 {let k='normaali';try{k=localStorage.getItem('svins-aa')||k}catch(_){}setAA(AAQ[k]?k:'normaali')}
 /* ---------- grafiikka ---------- */
 const path=p=>{g.beginPath();p.forEach((a,i)=>i?g.lineTo(a[0],a[1]):g.moveTo(a[0],a[1]));g.closePath()};
@@ -1377,13 +1381,15 @@ function draw3D(dt,raw,W,H,d,T,sc,inf){
 /* keinunta: kallistus, jyskyntä ja nousu aallokon ja suojan mukaan */
 const swayOf=()=>{const v=WX[env.wx].wave,k=S.moored?.05:Math.pow(v,1.7)*Math.max(.15,Math.min(1,((S.sh??.9)-.5)*2.2)),t=tnow;return[k*.030*(Math.sin(t*.55)+.45*Math.sin(t*.83+1.3)),k*.0105*(Math.sin(t*.66+.7)+.4*Math.sin(t*1.02)),k*.55*Math.sin(t*.6+2)]};
 let foamA=1,gl3Scale=1,vehHook=null;
+/* tavoite: valittu kuvanopeus. Ensin laskee veden tarkkuus, sitten koko kuvan */
+const sharp=(d,k)=>{const q=k>=.8?1:k>=.6?.86:.74;return d>1.5?Math.max(1.5,d*q):d};
 /* tarkkuus laskee vain, jos se oikeasti nopeuttaa kuvaa (esim. 30 kuvan näyttörajoitus ei sumenna) */
-const tuner=(lo)=>({k:1,buf:[],skip:20,prev:0,pk:1,hold:0,cap:0,fresh(){if(this.prev)this.k=this.pk;if(this.up)this.k=this.up;this.prev=this.up=0;this.buf=[];this.skip=30},step(raw){const now=performance.now();if(raw>.2||raw<=0){this.buf=[];this.skip=12;return this.k}if(this.skip>0){this.skip--;return this.k}
-  this.buf.push(raw);if(this.buf.length<36)return this.k;const m=this.buf.sort((a,b)=>a-b)[18];this.buf=[];this.skip=4;
-  if(this.prev){const p=this.prev;this.prev=0;if(m>p*.93){this.k=this.pk;this.hw=Math.min(600000,(this.hw||30000)*3);this.hold=now+this.hw;return this.k}}
-  if(this.up){const g0=this.up;this.up=0;if(m>.0205){this.k=g0;this.cw=Math.min(900000,(this.cw||60000)*3);this.cap=now+this.cw;return this.k}}
-  if(m>.0235&&now>this.hold&&this.k>lo){this.prev=m;this.pk=this.k;this.cap=now+60000;this.k=Math.max(lo,this.k*.74)}
-  else if(m<.0185&&this.k<1&&now>this.cap){this.up=this.k;this.k=Math.min(1,this.k*1.12)}return this.k}});
+const tuner=(lo)=>({k:1,buf:[],skip:20,prev:0,pk:1,hold:0,cap:0,reset(){this.k=1;this.prev=this.up=this.hold=this.cap=0;this.hw=this.cw=this.deep=0;this.buf=[];this.skip=30},fresh(){if(this.prev)this.k=this.pk;if(this.up)this.k=this.up;this.prev=this.up=this.deep=0;this.buf=[];this.skip=30},step(raw){const now=performance.now();if(raw>.2||raw<=0){this.buf=[];this.skip=12;return this.k}if(this.skip>0){this.skip--;return this.k}
+  this.buf.push(raw);if(this.buf.length<36)return this.k;const T=1/fpsT,m=this.buf.sort((a,b)=>a-b).slice(0,33).reduce((a,b)=>a+b,0)/33;this.buf=[];this.skip=4;
+  if(this.prev){const p=this.prev;this.prev=0;if(m>p*.93&&this.k>lo&&!this.deep){/* kokeillaan vielä pohjaan asti ennen luovuttamista */this.deep=1;this.prev=p;this.k=lo;return this.k}this.deep=0;if(m>p*.93){this.k=this.pk;this.hw=Math.min(600000,(this.hw||30000)*3);this.hold=now+this.hw;return this.k}}
+  if(this.up){const g0=this.up;this.up=0;if(m>T*1.13){this.k=g0;this.cw=Math.min(900000,(this.cw||60000)*3);this.cap=now+this.cw;return this.k}}
+  if(m>T*1.15&&now>this.hold&&this.k>lo){this.prev=m;this.pk=this.k;this.cap=now+60000;this.k=Math.max(lo,this.k*.74)}
+  else if(m<T*1.06&&this.k<1&&now>this.cap){this.up=this.k;this.k=Math.min(1,this.k*1.12)}return this.k}});
 const tune2=tuner(.6),tune3=tuner(.5);
 let rain=null,vign=null,exposeT=0;
 function ground(W,H,d,cx,cy,z,rot,T,sc,raw){
@@ -1396,7 +1402,7 @@ function ground(W,H,d,cx,cy,z,rot,T,sc,raw){
  gl.drawArrays(gl.TRIANGLES,0,3);g.setTransform(1,0,0,1,0,0);g.drawImage(glc,0,0,cv.width,cv.height);
 }
 function draw(dt,raw){
- tnow+=dt;const W=cv.clientWidth,H=cv.clientHeight,d=Math.min(view3d&&!full&&aaq.best?Math.max(gq.dpr,Math.min(3,Math.sqrt(4.2e6/(W*H||1)))):gq.dpr,devicePixelRatio||1),T=TOD[env.tod],w=WX[env.wx];
+ tnow+=dt;const W=cv.clientWidth,H=cv.clientHeight,d0=Math.min(view3d&&!full&&aaq.best?Math.max(gq.dpr,Math.min(3,Math.sqrt(4.2e6/(W*H||1)))):gq.dpr,devicePixelRatio||1),d=sharp(d0,view3d&&!full?tune3.k:tune2.k),T=TOD[env.tod],w=WX[env.wx];
  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d);vign=null}
  let z=Math.min(W,H)/520*zoom,cx=S.x,cy=S.y;aft+=((roBusy()&&!full?78:0)-aft)*Math.min(1,dt*1.5||0);cx-=Math.cos(S.h)*aft;cy-=Math.sin(S.h)*aft;{const o=(radar||chart)&&!full?H*.165:0;lift+=(o-lift)*Math.min(1,.12);const q=headUp?S.h+Math.PI/2:0;cx-=Math.sin(q)*lift/z;cy+=Math.cos(q)*lift/z}if(full){z=Math.min(W/(2*P.hx+200),H/(2*P.hy+200));cx=0;cy=0}
  const rot=headUp&&!full?-S.h-Math.PI/2:0,hw=rot?Math.hypot(W,H)/2/z:W/2/z,hh=rot?hw:H/2/z,sh=T.sh;
@@ -1549,13 +1555,16 @@ function hud(){
  if(S.apAlarm){S.apAlarm=false;alarmEnd=performance.now()+10000}if(S.ap||!running)alarmEnd=0;$('alarm').hidden=performance.now()>alarmEnd;
  $('ap').setAttribute('aria-pressed',S.ap);clean();{const goal=S.cruise&&S.ap&&S.limit?Math.min(S.cruise,S.limit):S.cruise;for(const b of $('cruise').querySelectorAll('button')){const k=+b.dataset.kn;b.setAttribute('aria-pressed',k===S.cruise);b.classList.toggle('goal',!!goal&&k===goal)}}plotter();
 }
-let prev=0,acc=0,pf=0;let hudT=0,rdT=0,chT=0;const FM={n:0,t:0,js:0,mx:0,l:0};const meter=(t,js)=>{const on=$('fpsc').checked;if($('fps').hidden===on)$('fps').hidden=!on;if(!on)return;FM.n++;FM.js+=js;if(FM.l)FM.mx=Math.max(FM.mx,t-FM.l);FM.l=t;if(t-FM.t>500){$('fps').textContent=(view3d?'3D ':'2D ')+(FM.n*1000/(t-FM.t)).toFixed(0)+' fps · hitain '+FM.mx.toFixed(0)+' ms · laskenta '+(FM.js/FM.n).toFixed(1)+' ms · vesi '+Math.round((view3d?gl3Scale:glScale)*100)+' % · '+cv.width+'×'+cv.height+' · '+gq.name+(view3d?' · reunat '+aaq.name:'');FM.n=FM.js=FM.mx=0;FM.t=t}};
+let prev=0,acc=0,pf=0;let hudT=0,rdT=0,chT=0;const FM={n:0,t:0,js:0,mx:0,l:0};const meter=(t,js)=>{const on=$('fpsc').checked;if($('fps').hidden===on)$('fps').hidden=!on;if(!on)return;FM.n++;FM.js+=js;if(FM.l)FM.mx=Math.max(FM.mx,t-FM.l);FM.l=t;if(t-FM.t>500){$('fps').textContent=(view3d?'3D ':'2D ')+(FM.n*1000/(t-FM.t)).toFixed(0)+'/'+fpsT+' fps · hitain '+FM.mx.toFixed(0)+' ms · laskenta '+(FM.js/FM.n).toFixed(1)+' ms · vesi '+Math.round((view3d?gl3Scale:glScale)*100)+' % · '+cv.width+'×'+cv.height+' · '+gq.name+(view3d?' · reunat '+aaq.name:'');FM.n=FM.js=FM.mx=0;FM.t=t}};
 /* fysiikka etenee 0,05 s askelin; piirto käyttää kahden viimeisen askeleen välistä paikkaa */
 const mark=()=>{S.o=[S.x,S.y,S.h];for(const b of S.boats){const o=b.o||(b.o=[0,0,0]);o[0]=b.x;o[1]=b.y;o[2]=b.h}for(const f of S.loss){const o=f.o||(f.o=[0,0]);o[0]=f.x;o[1]=f.y}};
 const keep=[];
 const blend=k=>{keep.length=0;const one=(b,h)=>{const o=b.o;if(!o||o[0]===undefined||Math.abs(b.x-o[0])>3||Math.abs(b.y-o[1])>3)return;keep.push(b,b.x,b.y,b.h);b.x=o[0]+(b.x-o[0])*k;b.y=o[1]+(b.y-o[1])*k;if(h)b.h=o[2]+wrap(b.h-o[2])*k};one(S,true);for(const b of S.boats)one(b,true);for(const f of S.loss)one(f,false)};
 const unblend=()=>{for(let i=0;i<keep.length;i+=4){const b=keep[i];b.x=keep[i+1];b.y=keep[i+2];if(keep[i+3]!==undefined)b.h=keep[i+3]}keep.length=0};
+/* kuvanopeuden raja: tasaiset välit, ei kertyvää virhettä */
+let nxT=0;
 function loop(t){
+ if(t<nxT-3){requestAnimationFrame(loop);return}nxT=nxT<t-1000/fpsT?t+1000/fpsT:nxT+1000/fpsT;
  const dt=Math.min(.1,(t-prev)/1000||0);prev=t;
  const go=running&&!paused;if(S.wait){if(S.waitN>2){build(PORTS[S.wait]);scene(S.wait);infraOf(S.wait,env.tod);S.wait=null;S.waitN=0}else S.waitN=(S.waitN||0)+1}else if(go){acc+=dt*SPEEDS[warp];while(acc>=.05){if(acc<.1)mark();step(.05);acc-=.05}if(!S.moored&&t-chT>(gq===GFX.kevyt?30:15)){chT=t;churn()}}
  const js0=performance.now();rdT+=paused?0:dt;blend(acc/.05);try{draw(paused?0:dt,(t-pf)/1000);if(radar&&t-(radarDraw.t||0)>28){radarDraw.t=t;radarDraw(rdT);rdT=0}else if(!radar)rdT=0;sl.forEach(x=>x());if(t-hudT>75){hudT=t;hud()}}finally{unblend()}meter(t,performance.now()-js0);pf=t;requestAnimationFrame(loop);
